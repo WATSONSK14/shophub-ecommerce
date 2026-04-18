@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}My Cart{% endblock %}
+{% block description %}ShopHub shopping cart — view your selected products and total amount.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <span class="current">🛒 My Cart</span>
+</nav>
+
+<!-- Page Header -->
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>🛒 My Cart</h1>
+        <p>{{ items | length }} product types</p>
+    </div>
+    {% if items %}
+    <form method="POST" action="{{ url_for('cart.clear_cart') }}" style="display:inline;">
+        {{ form.hidden_tag() }}
+        <button type="submit" class="btn-back-shop" id="clear-cart-btn"
+            style="border-color:rgba(245,87,108,.4); color:#f87171;"
+            onclick="return confirm('Are you sure you want to clear your cart?')">
+            🗑️ Clear Cart
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="shop-container">
+
+    {% if items %}
+    <div class="cart-wrapper">
+
+        <!-- Left: Cart Items -->
+        <div class="cart-items">
+            {% for item in items %}
+            <div class="cart-item" id="cart-item-{{ item.product.id }}">
+
+                <!-- Product Image -->
+                <a href="{{ url_for('user_product.product_detail', name=item.product.name, slug=item.product.slug) }}"
+                    class="cart-item-img">
+                    {% if item.product.image_url %}
+                    <img src="{{ url_for('static', filename=item.product.image_url) }}"
+                        alt="{{ item.product.name | e }}">
+                    {% else %}
+                    <div class="cart-item-no-img">📦</div>
+                    {% endif %}
+                </a>
+
+                <!-- Product Info -->
+                <div class="cart-item-info">
+                    <a href="{{ url_for('user_product.product_detail', name=item.product.name, slug=item.product.slug) }}"
+                        class="cart-item-name">
+                        {{ item.product.name }}
+                    </a>
+                    {% if item.product.category %}
+                    <span class="cart-item-cat">{{ item.product.category.name }}</span>
+                    {% endif %}
+                    <span class="cart-item-unit-price">Unit Price: ₺{{ "{:,.0f}".format(item.product.price).replace(',', '.') }}</span>
+
+                    <!-- Stock warning if qty near limit -->
+                    {% if item.product.stock <= 5 %} <span class="cart-item-stock-warn">⚠️ Only {{
+                        item.product.stock }} left in stock</span>
+                        {% endif %}
+                </div>
+
+                <!-- Quantity Controls -->
+                <div class="cart-item-qty">
+
+                    <!-- Decrease -->
+                    <form method="POST" action="{{ url_for('cart.update_qty', id=item.product.id) }}"
+                        style="display:inline;">
+                        {{ form.hidden_tag() }}
+                        <input type="hidden" name="action" value="decrease">
+                        <button type="submit" class="qty-btn" {% if item.quantity <=1 %}disabled{% endif %}>−</button>
+                    </form>
+
+                    <span class="qty-value">{{ item.quantity }}</span>
+
+                    <!-- Increase -->
+                    <form method="POST" action="{{ url_for('cart.update_qty', id=item.product.id) }}"
+                        style="display:inline;">
+                        {{ form.hidden_tag() }}
+                        <input type="hidden" name="action" value="increase">
+                        <button type="submit" class="qty-btn" {% if item.quantity>= item.product.stock %}disabled{%
+                            endif %}>+</button>
+                    </form>
+
+                </div>
+
+                <!-- Item Total -->
+                <div class="cart-item-total">
+                    ₺{{ "{:,.0f}".format(item.item_total).replace(',', '.') }}
+                </div>
+
+                <!-- Remove -->
+                <form method="POST" action="{{ url_for('cart.remove_from_cart', id=item.product.id) }}"
+                    style="display:inline;">
+                    {{ form.hidden_tag() }}
+                    <button type="submit" class="cart-item-remove" title="Remove item">✕</button>
+                </form>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Right: Summary -->
+        <div class="cart-summary">
+            <h2 class="cart-summary-title">Order Summary</h2>
+
+            <div class="cart-summary-rows">
+                {% for item in items %}
+                <div class="cart-summary-row">
+                    <span class="cart-sum-name">{{ item.product.name }} × {{ item.quantity }}</span>
+                    <span>₺{{ "%.2f" | format(item.item_total) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary-divider"></div>
+
+            <div class="cart-summary-total">
+                <span>Total</span>
+                <span class="cart-total-price">₺{{ "{:,.0f}".format(total_price).replace(',', '.') }}</span>
+            </div>
+
+            <a href="{{ url_for('checkout.checkout_get') }}" class="btn-checkout" id="checkout-btn">
+                💳 Proceed to Checkout
+            </a>
+
+            <a href="{{ url_for('user_product.products') }}" class="btn-back-shop"
+                style="display:flex; justify-content:center; margin-top:.75rem;">
+                ← Continue Shopping
+            </a>
+        </div>
+
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="shop-empty cart-empty">
+        <div class="empty-icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p>You haven’t added any products yet.</p>
+        <a href="{{ url_for('user_product.products') }}" class="btn-cart btn"
+            style="display:inline-flex; margin-top:1.5rem; text-decoration:none;">
+            🛍️ Start Shopping
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

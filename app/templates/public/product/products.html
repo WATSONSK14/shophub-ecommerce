@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+{% block description %}ShopHub product catalog — discover quality products.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <span class="current">Products</span>
+</nav>
+
+<!-- Page Header -->
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>🛍️ All Products</h1>
+        <p>{{ products | length }} products listed</p>
+    </div>
+    <div class="shop-search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="product-search" placeholder="Search products…" autocomplete="off" aria-label="Search products">
+    </div>
+</div>
+
+<!-- Product Grid -->
+<div class="shop-container">
+    {% if products %}
+    <div class="products-grid" id="products-grid">
+        {% for product in products %}
+        <article class="product-card" id="prod-{{ product.id }}">
+            <!-- Image -->
+            <a href="{{ url_for('user_product.product_detail', name=product.name, slug=product.slug) }}"
+                class="product-card-img" aria-label="{{ product.name }} görselini gör">
+                {% if product.image_url %}
+                <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name | e }}"
+                    loading="lazy">
+                {% else %}
+                <div class="no-img">📦</div>
+                {% endif %}
+
+                <!-- Badges -->
+                <div class="product-card-badges">
+                    {% if product.stock == 0 %}
+                    <span class="badge-out">Out of Stock</span>
+                    {% elif product.stock <= 5 %} <span class="badge-low-stock">⚠️ Only {{ product.stock }} left</span>
+                        {% endif %}
+                </div>
+            </a>
+
+            <!-- Body -->
+            <div class="product-card-body">
+                {% if product.category %}
+                <span class="product-card-cat">{{ product.category.name }}</span>
+                {% endif %}
+                <div class="product-card-name">{{ product.name }}</div>
+                {% if product.description %}
+                <p class="product-card-desc">{{ product.description }}</p>
+                {% endif %}
+
+                <div class="product-card-footer">
+                    <span class="product-card-price">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
+                    <div style="display:flex; gap:.4rem; align-items:center;">
+                        <a href="{{ url_for('user_product.product_detail', name=product.name, slug=product.slug) }}"
+                            class="product-card-action">
+                            View Details →
+                        </a>
+                        {% if product.stock > 0 %}
+                        <form method="POST" action="{{ url_for('cart.add_to_cart', id=product.id) }}"
+                            style="display:inline;">
+                            {{ form.hidden_tag() }}
+                            <button type="submit" class="product-card-action"
+                                style="background:var(--success-gradient); border:none; cursor:pointer;"
+                                title="Add to Cart" aria-label="Add {{ product.name | e }} to cart">
+                                🛒
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- No results -->
+    <div class="shop-empty" id="no-results" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No results found</h3>
+        <p>There are no products matching your search term.</p>
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="shop-empty">
+        <div class="empty-icon">📦</div>
+        <h3>No products found</h3>
+        <p>Great products will be here soon!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var input = document.getElementById('product-search');
+        var grid = document.getElementById('products-grid');
+        var noRes = document.getElementById('no-results');
+
+        if (!input || !grid) return;
+
+        input.addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase();
+            var cards = grid.querySelectorAll('.product-card');
+            var visible = 0;
+
+            cards.forEach(function (card) {
+                var match = card.textContent.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+
+            if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+        });
+    })();
+</script>
+{% endblock %}

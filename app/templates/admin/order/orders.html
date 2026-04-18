@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Orders — Admin{% endblock %}
+{% block description %}Manage all customer orders.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Dashboard</a>
+            <span class="sep">›</span>
+            <span class="current">🧾 Orders</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>All Orders</h1>
+                <p>View and manage customer orders</p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Stats Strip -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">🧾</div>
+                <div class="stat-info">
+                    <p>Total Orders</p>
+                    <h4>{{ orders | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <p>Pending</p>
+                    <h4>{{ orders | selectattr('order_status', 'eq', 'pending') | list | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚚</div>
+                <div class="stat-info">
+                    <p>Shipped</p>
+                    <h4>{{ orders | selectattr('order_status', 'eq', 'shipped') | list | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <p>Delivered</p>
+                    <h4>{{ orders | selectattr('order_status', 'eq', 'delivered') | list | length }}</h4>
+                </div>
+            </div>
+        </div>
+
+        {% if orders %}
+
+        <!-- Table -->
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table class="admin-table" aria-label="Sipariş listesi">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User ID</th>
+                            <th>Item Count</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><span class="id-badge">{{ order.id }}</span></td>
+                            <td><span class="id-badge">{{ order.user_id }}</span></td>
+                            <td>{{ order.order_items | length }} items</td>
+                            <td><strong>₺{{ "%.2f" | format(order.total_price) }}</strong></td>
+                            <td>
+                                <span class="admin-status-badge status-{{ order.order_status }}">
+                                    {% if order.order_status == 'pending' %}⏳ Pending
+                                    {% elif order.order_status == 'shipped' %}🚚 Shipped
+                                    {% elif order.order_status == 'delivered' %}✅ Delivered
+                                    {% elif order.order_status == 'cancelled' %}❌ Cancelled
+                                    {% else %}{{ order.order_status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('admin_order.order_detail', order_id=order.id) }}"
+                                        class="btn-icon" title="View Details">👁️</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="table-card">
+            <div class="empty-state">
+                <div class="empty-icon">🧾</div>
+                <h3>No Orders Yet</h3>
+                <p>Orders from customers will appear here.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}

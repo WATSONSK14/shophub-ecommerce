@@ -1,0 +1,38 @@
+# Environment variables
+.env
+
+# Database
+# NOT: Eğer DB'yi GitHub'a atmak istemiyorsan (güvenlik için) aşağıdaki yorum satırını kaldır:
+# instance/
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Testing
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*,cover
+.hypothesis/
+.pytest_cache/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project specific
+logs/
+htmlcov/

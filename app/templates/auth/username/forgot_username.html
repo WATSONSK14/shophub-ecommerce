@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Forgot Username{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/email-verification.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="verification-wrapper fade-in">
+    <div class="verification-card">
+
+        <!-- Icon -->
+        <div class="verification-icon waiting">
+            <svg viewBox="0 0 50 50">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="url(#fu-gradient)" stroke-width="3"></circle>
+                <defs>
+                    <linearGradient id="fu-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <text x="25" y="31" text-anchor="middle" fill="#667eea" font-size="18">👤</text>
+            </svg>
+        </div>
+
+        <!-- Title -->
+        <h1 class="verification-title">
+            Forgot Username?
+        </h1>
+
+        <p class="verification-message">
+            No worries! Enter your registered email and password. We'll send a verification link to confirm your
+            identity, then email you your username.
+        </p>
+
+        <!-- Form -->
+        <form method="POST" action="{{ url_for('auth.forgot_username') }}" class="slide-in-up" data-submit-guard>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group" style="text-align: left;">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", placeholder="Enter your registered email") }}
+                {% for error in form.email.errors %}
+                <span class="form-error">⚠️ {{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group" style="text-align: left;">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control", placeholder="Enter your password") }}
+                {% for error in form.password.errors %}
+                <span class="form-error">⚠️ {{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="verification-actions">
+                {{ form.submit(class="btn btn-primary btn-lg btn-block") }}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-block">
+                    ← Back to Login
+                </a>
+            </div>
+        </form>
+
+        <!-- Info Box -->
+        <div class="info-box" style="margin-top: var(--spacing-md);">
+            <p>
+                <strong>🔒 Security Note:</strong><br>
+                We verify your identity with your password before sending your username.
+                The confirmation link will expire in <strong>30 minutes</strong>.
+                Check your spam folder if you don't see the email.
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/email-verification.js') }}"></script>
+{% endblock %}

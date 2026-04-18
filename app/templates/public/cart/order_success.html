@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Siparişiniz Alındı — ShopHub{% endblock %}
+{% block description %}Siparişiniz başarıyla oluşturuldu. Teşekkürler!{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="success-wrapper">
+
+    <!-- Animated checkmark -->
+    <div class="success-icon-wrap">
+        <svg class="success-circle" viewBox="0 0 52 52" aria-hidden="true">
+            <circle class="success-circle-bg" cx="26" cy="26" r="25" />
+            <path class="success-check" fill="none" d="M14 27 l8 8 l16-16" />
+        </svg>
+    </div>
+
+    <h1 class="success-title">Siparişiniz Alındı! 🎉</h1>
+    <p class="success-sub">Siparişiniz başarıyla oluşturuldu. En kısa sürede hazırlanacaktır.</p>
+
+    <!-- Order ID Badge -->
+    <div class="success-order-id">
+        Sipariş No: <strong>#{{ order.id }}</strong>
+    </div>
+
+    <!-- Order Summary Table -->
+    <div class="success-table-wrap">
+        <table class="success-table">
+            <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Adet</th>
+                    <th>Birim</th>
+                    <th>Toplam</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.order_items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.product_quantity }}</td>
+                    <td>₺{{ "%.2f" | format(item.product_price) }}</td>
+                    <td>₺{{ "%.2f" | format(item.total_price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="success-total-row">
+                    <td colspan="3">Genel Toplam</td>
+                    <td>₺{{ "%.2f" | format(order.total_price) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Meta info strip -->
+    <div class="success-meta">
+        <div class="success-meta-item">
+            <span class="success-meta-label">Durum</span>
+            <span class="success-meta-value status-pending">⏳ Hazırlanıyor</span>
+        </div>
+        <div class="success-meta-item">
+            <span class="success-meta-label">Tarih</span>
+            <span class="success-meta-value">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+        </div>
+        <div class="success-meta-item">
+            <span class="success-meta-label">Ürün Sayısı</span>
+            <span class="success-meta-value">{{ order.order_items | length }} çeşit</span>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="success-actions">
+        <a href="{{ url_for('user_product.products') }}" class="btn-cart btn">
+            🛍️ Alışverişe Devam
+        </a>
+        <a href="{{ url_for('main.home') }}" class="btn-back-shop">
+            🏠 Ana Sayfa
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

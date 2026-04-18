@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} — ShopHub{% endblock %}
+{% block description %}View your order details.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="shop-flash">
+    {% for category, message in messages %}
+    <div class="shop-flash-msg {{ category }}">
+        {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('user_profile.profile') }}">👤 My Profile</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('user_profile.orders') }}">📦 My Orders</a>
+    <span class="sep">›</span>
+    <span class="current">#{{ order.id }}</span>
+</nav>
+
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>Order #{{ order.id }}</h1>
+        <p>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+    </div>
+    <div class="order-status-badge status-{{ order.order_status }}" style="font-size:1rem; padding:.5rem 1.25rem;">
+        {% if order.order_status == 'pending' %}⏳ Pending
+        {% elif order.order_status == 'shipped' %}🚚 Shipped
+        {% elif order.order_status == 'delivered' %}✅ Delivered
+        {% elif order.order_status == 'cancelled' %}❌ Cancelled
+        {% else %}{{ order.order_status }}
+        {% endif %}
+    </div>
+</div>
+
+<div class="shop-container">
+    <div class="order-detail-wrapper">
+
+        <!-- Items Table -->
+        <div class="success-table-wrap">
+            <table class="success-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.order_items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.product_quantity }}</td>
+                        <td>₺{{ "%.2f" | format(item.product_price) }}</td>
+                        <td>₺{{ "%.2f" | format(item.total_price) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="success-total-row">
+                        <td colspan="3">Grand Total</td>
+                        <td>₺{{ "%.2f" | format(order.total_price) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Order Meta -->
+        <div class="success-meta" style="margin-top:1.5rem;">
+            <div class="success-meta-item">
+                <span class="success-meta-label">Order No</span>
+                <span class="success-meta-value">#{{ order.id }}</span>
+            </div>
+            <div class="success-meta-item">
+                <span class="success-meta-label">Date</span>
+                <span class="success-meta-value">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+            </div>
+            <div class="success-meta-item">
+                <span class="success-meta-label">Item Count</span>
+                <span class="success-meta-value">{{ order.order_items | length }}</span>
+            </div>
+            <div class="success-meta-item">
+                <span class="success-meta-label">Status</span>
+                <span class="success-meta-value status-{{ order.order_status }}">{{ order.order_status | capitalize
+                    }}</span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="success-actions" style="margin-top:2rem;">
+            <a href="{{ url_for('user_profile.orders') }}" class="btn-back-shop">
+                ← Back to My Orders
+            </a>
+            <a href="{{ url_for('user_product.products') }}" class="btn-cart btn" style="text-decoration:none;">
+                🛍️ Continue Shopping
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

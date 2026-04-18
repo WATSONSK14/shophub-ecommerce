@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+{% block description %}Learn about ShopHub — our story, mission, and the team behind the platform.{% endblock %}
+
+{% block body %}
+
+<style>
+.ab-hero {
+    text-align: center;
+    padding: 5rem 6vw 3rem;
+    position: relative;
+    overflow: hidden;
+}
+.ab-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(102,126,234,.15) 0%, transparent 60%);
+    pointer-events: none;
+}
+.ab-badge {
+    display: inline-block;
+    background: rgba(102,126,234,.12);
+    border: 1px solid rgba(102,126,234,.25);
+    color: #818cf8;
+    padding: .4rem 1.1rem;
+    border-radius: 50px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+.ab-hero h1 {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+    line-height: 1.15;
+}
+.ab-gradient { background: linear-gradient(135deg,#667eea,#f5576c); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.ab-hero p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+}
+
+/* Stats row */
+.ab-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    padding: 2.5rem 6vw;
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.02);
+}
+.ab-stat { text-align: center; }
+.ab-stat strong { display: block; font-size: 2.2rem; font-weight: 800; color: var(--text-primary); line-height: 1; }
+.ab-stat span { font-size: .85rem; color: var(--text-secondary); margin-top: .3rem; display: block; }
+
+/* Story */
+.ab-section { padding: 5rem 6vw; max-width: 900px; margin: 0 auto; }
+.ab-section h2 { font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.25rem; }
+.ab-section p { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.25rem; }
+
+/* Values */
+.ab-values {
+    padding: 4rem 6vw;
+    background: rgba(255,255,255,.015);
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.ab-values h2 { text-align: center; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2.5rem; }
+.ab-values-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+.ab-value-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all .25s;
+}
+.ab-value-card:hover { border-color: rgba(102,126,234,.35); transform: translateY(-4px); }
+.ab-value-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.ab-value-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: .5rem; }
+.ab-value-card p { font-size: .875rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Team */
+.ab-team { padding: 5rem 6vw; text-align: center; }
+.ab-team h2 { font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: .75rem; }
+.ab-team > p { color: var(--text-secondary); margin-bottom: 3rem; }
+.ab-team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; max-width: 900px; margin: 0 auto; }
+.ab-member {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    transition: all .25s;
+}
+.ab-member:hover { border-color: rgba(102,126,234,.3); transform: translateY(-3px); }
+.ab-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 auto 1rem;
+}
+.ab-member h4 { font-size: .95rem; font-weight: 700; color: var(--text-primary); margin-bottom: .25rem; }
+.ab-member span { font-size: .8rem; color: #818cf8; font-weight: 600; }
+
+/* CTA */
+.ab-cta {
+    margin: 2rem 6vw 5rem;
+    background: linear-gradient(135deg, rgba(102,126,234,.15), rgba(245,87,108,.08));
+    border: 1px solid rgba(102,126,234,.2);
+    border-radius: 24px;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+.ab-cta h2 { font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem; }
+.ab-cta p { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem; }
+</style>
+
+<!-- Hero -->
+<div class="ab-hero">
+    <div class="ab-badge">✦ Our Story</div>
+    <h1>We Believe Shopping<br>Should Be <span class="ab-gradient">Effortless</span></h1>
+    <p>ShopHub was founded with one goal: to make high-quality products accessible, affordable, and delivered with care. No gimmicks — just great products and honest service.</p>
+</div>
+
+<!-- Stats -->
+<div class="ab-stats">
+    <div class="ab-stat">
+        <strong>2021</strong>
+        <span>Founded</span>
+    </div>
+    <div class="ab-stat">
+        <strong>50K+</strong>
+        <span>Happy Customers</span>
+    </div>
+    <div class="ab-stat">
+        <strong>10K+</strong>
+        <span>Products Listed</span>
+    </div>
+    <div class="ab-stat">
+        <strong>30+</strong>
+        <span>Countries Served</span>
+    </div>
+    <div class="ab-stat">
+        <strong>4.9★</strong>
+        <span>Average Rating</span>
+    </div>
+</div>
+
+<!-- Story -->
+<div class="ab-section">
+    <h2>How It All Started</h2>
+    <p>ShopHub started in a small office in Istanbul in 2021. Three friends — a designer, a developer, and a product enthusiast — were frustrated with the chaotic and untrustworthy state of online shopping. They wanted a platform that was clean, honest, and actually cared about the customer experience.</p>
+    <p>What started as a weekend project quickly grew into a fully fledged e-commerce platform. Today, ShopHub serves over 50,000 customers across 30+ countries, with a catalogue that spans electronics, fashion, home goods, sports, and more.</p>
+    <p>We are still the same three friends at heart — just with a bigger team and a much bigger dream.</p>
+</div>
+
+<!-- Values -->
+<div class="ab-values">
+    <h2>What We Stand For</h2>
+    <div class="ab-values-grid">
+        <div class="ab-value-card">
+            <div class="ab-value-icon">🤝</div>
+            <h3>Trust First</h3>
+            <p>Every product on ShopHub is vetted. We only list what we'd buy ourselves.</p>
+        </div>
+        <div class="ab-value-card">
+            <div class="ab-value-icon">⚡</div>
+            <h3>Speed Matters</h3>
+            <p>Fast checkout, fast delivery, fast support. Your time is valuable.</p>
+        </div>
+        <div class="ab-value-card">
+            <div class="ab-value-icon">🌍</div>
+            <h3>Inclusive Access</h3>
+            <p>Premium products shouldn't be exclusive. We keep prices fair, always.</p>
+        </div>
+        <div class="ab-value-card">
+            <div class="ab-value-icon">♻️</div>
+            <h3>Sustainability</h3>
+            <p>We partner with eco-conscious suppliers and use recyclable packaging.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Team -->
+<div class="ab-team">
+    <h2>The Team Behind ShopHub</h2>
+    <p>A small but mighty crew of passionate people.</p>
+    <div class="ab-team-grid">
+        <div class="ab-member">
+            <div class="ab-avatar">AK</div>
+            <h4>Alex Kim</h4>
+            <span>Co-Founder & CEO</span>
+        </div>
+        <div class="ab-member">
+            <div class="ab-avatar">SR</div>
+            <h4>Sara Reed</h4>
+            <span>Co-Founder & CTO</span>
+        </div>
+        <div class="ab-member">
+            <div class="ab-avatar">JM</div>
+            <h4>Jamie Moss</h4>
+            <span>Co-Founder & CPO</span>
+        </div>
+        <div class="ab-member">
+            <div class="ab-avatar">NL</div>
+            <h4>Nina Lee</h4>
+            <span>Head of Design</span>
+        </div>
+    </div>
+</div>
+
+<!-- CTA -->
+<div class="ab-cta">
+    <h2>Ready to join the ShopHub family?</h2>
+    <p>Thousands of happy shoppers can't be wrong. Start exploring today.</p>
+    <a href="{{ url_for('user_product.products') }}" class="btn btn-primary btn-lg">🛒 Start Shopping</a>
+</div>
+<!-- Disclaimer -->
+<div style="text-align:center; padding: 1.5rem 6vw 4rem; max-width: 700px; margin: 0 auto;">
+    <p style="font-size:.8rem; color:var(--text-secondary); opacity:.6; line-height:1.7;">
+        ⚠️ <strong>Disclaimer:</strong> ShopHub is a fictional brand created solely for portfolio and showcase purposes.
+        All people mentioned (Alex Kim, Sara Reed, Jamie Moss, Nina Lee), statistics, stories, and company details
+        on this page are entirely made up and do not represent any real person, organisation, or entity.
+    </p>
+</div>
+
+{% endblock %}

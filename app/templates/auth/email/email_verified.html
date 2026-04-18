@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Email Verified{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/email-verification.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="verification-wrapper fade-in">
+    <div class="verification-card">
+        <!-- Success Icon -->
+        <div class="verification-icon success">
+            <svg viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="25" fill="none" />
+                <path class="checkmark" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+        </div>
+
+        <!-- Title -->
+        <h1 class="verification-title">
+            ✅ Email Successfully Verified!
+        </h1>
+
+        <!-- Message -->
+        <p class="verification-message">
+            Congratulations! Your email address has been successfully verified.
+            You can now access all features of your account.
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Success Info Box -->
+        <div class="info-box" style="background: rgba(79, 172, 254, 0.1); border-color: rgba(79, 172, 254, 0.3);">
+            <p>
+                <strong>✨ What's Next?</strong><br>
+                You now have full access to:
+            </p>
+            <ul style="text-align: left; margin: 0.5rem 0 0 1.5rem; color: var(--text-secondary);">
+                <li>Browse and purchase products</li>
+                <li>Track your orders</li>
+                <li>Save items to your wishlist</li>
+                <li>Receive exclusive offers and updates</li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="verification-actions">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg btn-block">
+                🚀 Continue to Login
+            </a>
+            <a href="{{ url_for('main.home') }}" class="btn btn-outline btn-block">
+                🏠 Go to Homepage
+            </a>
+        </div>
+
+        <!-- Auto-redirect Message -->
+        <p id="redirect-message" style="margin-top: var(--spacing-md); color: var(--text-muted); font-size: 0.9rem;">
+            Redirecting to login in 5 seconds...
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/email-verification.js') }}"></script>
+<script>
+    // Auto-redirect to login after 5 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        autoRedirect("{{ url_for('auth.login') }}", 5000);
+    });
+</script>
+{% endblock %}

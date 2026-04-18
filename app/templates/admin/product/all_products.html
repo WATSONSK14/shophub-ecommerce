@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}All Products{% endblock %}
+{% block description %}View and manage all products in your store.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Dashboard</a>
+            <span class="sep">›</span>
+            <span class="current">Products</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>All Products</h1>
+                <p>Manage all your store products here</p>
+            </div>
+            <a href="{{ url_for('admin_product.add_product') }}" class="admin-btn-primary">
+                ➕ New Product
+            </a>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% elif category == 'warning' %}⚡{% else
+                %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Stats Strip -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <p>Total Products</p>
+                    <h4>{{ all_products | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <p>Active</p>
+                    <h4>{{ all_products | selectattr('is_active') | list | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <p>Critical Stock (≤5)</p>
+                    <h4>{{ all_products | selectattr('stock', 'le', 5) | list | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <p>Average Price</p>
+                    <h4>
+                        {% if all_products %}
+                        ₺{{ "%.0f" | format(all_products | map(attribute='price') | list | sum / (all_products |
+                        length)) }}
+                        {% else %}—{% endif %}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        {% if all_products %}
+
+        <!-- Search -->
+        <div class="search-bar-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="product-search" placeholder="Search products…" aria-label="Search products" autocomplete="off">
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table class="admin-table" aria-label="Ürün listesi">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Added</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-tbody">
+                        {% for product in all_products %}
+                        <tr class="prod-row">
+                            <td><span class="id-badge">{{ product.id }}</span></td>
+                            <td>
+                                <div class="product-thumb">
+                                    {% if product.image_url %}
+                                    <img src="{{ url_for('static', filename=product.image_url) }}"
+                                        alt="{{ product.name | e }}">
+                                    {% else %}
+                                    📷
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="cat-name">{{ product.name }}</span><br>
+                            </td>
+                            <td>
+                                <span class="cat-pill">
+                                    {{ product.category.name if product.category else '—' }}
+                                </span>
+                            </td>
+                            <td class="price-cell">₺{{ "%.2f" | format(product.price) }}</td>
+                            <td>
+                                {% if product.stock <= 5 %} <span class="stock-low">{{ product.stock }} ⚠️</span>
+                                    {% else %}
+                                    <span class="stock-ok">{{ product.stock }}</span>
+                                    {% endif %}
+                            </td>
+                            <td>
+                                <!-- Toggle form (POST) -->
+                                <form method="POST"
+                                    action="{{ url_for('admin_product.active_product', id=product.id) }}"
+                                    style="display:inline;">
+                                    {{ form.hidden_tag() }}
+                                    {% if product.is_active %}
+                                    <button type="submit" class="status-badge badge-active" title="Click to deactivate"
+                                        style="cursor:pointer; border:none; background:none;">✅ Active</button>
+                                    {% else %}
+                                    <button type="submit" class="status-badge badge-inactive" title="Click to activate"
+                                        style="cursor:pointer; border:none; background:none;">🔴 Passive</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td style="color:#64748b; font-size:.85rem; white-space:nowrap;">
+                                {{ product.created_at.strftime('%d.%m.%Y') }}
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('admin_product.product_detail', id=product.id) }}"
+                                        class="btn-icon" title="View Details" aria-label="View {{ product.name | e }} details">👁️</a>
+                                    <a href="{{ url_for('admin_product.update_product', id=product.id) }}"
+                                        class="btn-icon btn-icon-edit" title="Edit"
+                                        aria-label="Edit {{ product.name | e }}">✏️</a>
+                                    <!-- Delete form (POST) -->
+                                    <form method="POST"
+                                        action="{{ url_for('admin_product.delete_product', id=product.id) }}"
+                                        class="delete-form" style="display:inline;">
+                                        {{ form.hidden_tag() }}
+                                        <button type="button" class="btn-icon btn-icon-delete" title="Delete"
+                                            aria-label="Delete {{ product.name | e }}"
+                                            data-name="{{ product.name | e }}">🗑️</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="no-results" id="no-results">
+                    No products found matching your search.
+                </p>
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="table-card">
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h3>No Products Yet</h3>
+                <p>Start by adding your first product to your store.</p>
+                <a href="{{ url_for('admin_product.add_product') }}">➕ Add Your First Product</a>
+            </div>
+        </div>
+
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        'use strict';
+
+        /* ===== Canlı arama ===== */
+        var input = document.getElementById('product-search');
+        var tbody = document.getElementById('product-tbody');
+        var noRes = document.getElementById('no-results');
+
+        if (input && tbody) {
+            input.addEventListener('input', function () {
+                var query = this.value.trim().toLowerCase();
+                var rows = tbody.querySelectorAll('.prod-row');
+                var visible = 0;
+
+                rows.forEach(function (row) {
+                    if (row.textContent.toLowerCase().includes(query)) {
+                        row.style.display = '';
+                        visible++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+            });
+        }
+
+        /* ===== Delete buttons — submit closest POST form ===== */
+        if (tbody) {
+            tbody.addEventListener('click', function (e) {
+                var btn = e.target.closest('.btn-icon-delete');
+                if (!btn) return;
+                var name = btn.getAttribute('data-name') || '?';
+                var form = btn.closest('form.delete-form');
+                if (!form) return;
+                if (confirm('\u26a0\ufe0f Are you sure you want to delete the "' + name + '" product?\n\nThis action cannot be undone!')) {
+                    form.submit();
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

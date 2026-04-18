@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Username Sent{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/email-verification.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="verification-wrapper fade-in">
+    <div class="verification-card">
+
+        <!-- Animated Icon -->
+        <div class="verification-icon waiting">
+            <svg viewBox="0 0 50 50">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="url(#su-gradient)" stroke-width="3">
+                    <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="2s"
+                        repeatCount="indefinite" />
+                </circle>
+                <defs>
+                    <linearGradient id="su-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- Title -->
+        <h1 class="verification-title">
+            👤 Check Your Email
+        </h1>
+
+        <!-- Message -->
+        <p class="verification-message">
+            We've sent a username confirmation link to:<br>
+            <span class="verification-email">{{ email if email else 'your email address' }}</span>
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Timer Display -->
+        <div class="timer-container">
+            <div id="timer-display" class="timer-display">30:00</div>
+            <p class="timer-label">Link Expires In</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar" style="width: 100%;"></div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions-list">
+            <h4>📋 Next Steps:</h4>
+            <ol>
+                <li>Check your email inbox (and spam folder)</li>
+                <li>Open the username confirmation email from ShopHub</li>
+                <li>Click the link in the email to confirm your identity</li>
+                <li>Your username will then be sent to your email</li>
+            </ol>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <p>
+                <strong>⏰ Important:</strong> This confirmation link will expire in <strong>30 minutes</strong> for
+                security reasons.
+                If it expires, you'll need to request again.
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="verification-actions">
+            <a href="{{ url_for('auth.forgot_username') }}" class="btn-resend"
+                style="display:block; text-align:center; text-decoration:none;">
+                👤 Request Again
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-block">
+                ← Back to Login
+            </a>
+        </div>
+
+        <!-- Help Box -->
+        <div class="info-box"
+            style="margin-top: var(--spacing-md); background: rgba(255, 193, 7, 0.1); border-color: rgba(255, 193, 7, 0.3);">
+            <p>
+                <strong>❓ Didn't receive the email?</strong><br>
+                • Check your spam or junk folder<br>
+                • Make sure you entered the correct email address<br>
+                • Wait a few minutes and try again<br>
+                • <a href="#">Contact support</a> if problems persist
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Confirmation linkinin geçerlilik süresi: 30 dakika = 1800 saniye
+    const TOTAL_SECONDS = 1800;
+    let remainingSeconds = 1800;
+
+    const timerDisplay = document.getElementById('timer-display');
+    const progressBar = document.getElementById('progress-bar');
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateTimer() {
+        if (remainingSeconds <= 0) {
+            timerDisplay.textContent = '00:00';
+            timerDisplay.style.webkitTextFillColor = '#ef4444';
+
+            const label = document.querySelector('.timer-label');
+            if (label) label.textContent = 'Link Expired';
+
+            progressBar.style.width = '0%';
+            progressBar.style.background = '#ef4444';
+
+            clearInterval(timerInterval);
+            return;
+        }
+
+        timerDisplay.textContent = formatTime(remainingSeconds);
+
+        const pct = (remainingSeconds / TOTAL_SECONDS) * 100;
+        progressBar.style.width = pct + '%';
+
+        remainingSeconds--;
+    }
+
+    updateTimer();
+    const timerInterval = setInterval(updateTimer, 1000);
+</script>
+{% endblock %}

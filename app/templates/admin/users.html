@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Users — Admin{% endblock %}
+{% block description %}Manage all registered users.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Dashboard</a>
+            <span class="sep">›</span>
+            <span class="current">👥 Users</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>Users</h1>
+                <p>View all registered users</p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Stats Strip -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <p>Total Users</p>
+                    <h4>{{ users | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <p>Verified</p>
+                    <h4>{{ users | selectattr('is_verified', 'eq', true) | list | length }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-info">
+                    <p>Admin</p>
+                    <h4>{{ users | selectattr('is_admin', 'eq', true) | list | length }}</h4>
+                </div>
+            </div>
+        </div>
+
+        {% if users %}
+
+        <!-- Search Bar -->
+        <div class="search-bar-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="user-search" placeholder="Search username or email…" aria-label="Search users"
+                autocomplete="off">
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table class="admin-table" aria-label="Kullanıcı listesi">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Verification</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-tbody">
+                        {% for user in users %}
+                        <tr class="user-row">
+                            <td><span class="id-badge">{{ user.id }}</span></td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:.65rem;">
+                                    <div class="user-avatar">{{ user.username[0] | upper }}</div>
+                                    <strong>{{ user.username }}</strong>
+                                </div>
+                            </td>
+                            <td style="color:rgba(255,255,255,.6); font-size:.875rem;">{{ user.email }}</td>
+                            <td>
+                                {% if user.is_verified %}
+                                <span class="status-badge badge-active">✅ Verified</span>
+                                {% else %}
+                                <span class="status-badge badge-inactive">⏳ Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_admin %}
+                                <span class="cat-pill" style="background:rgba(167,139,250,.18); color:#a78bfa;">🛡️
+                                    Admin</span>
+                                {% else %}
+                                <span class="cat-pill">👤 User</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="no-results" id="no-results">No users found matching your search.</p>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="table-card">
+            <div class="empty-state">
+                <div class="empty-icon">👥</div>
+                <h3>No users yet</h3>
+                <p>Registered users will be listed here.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const searchInput = document.getElementById('user-search');
+    const rows = document.querySelectorAll('.user-row');
+    const noResults = document.getElementById('no-results');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            let visible = 0;
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const show = text.includes(q);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            noResults.style.display = visible === 0 ? 'block' : 'none';
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-header">
+        <h3>⚙️ Admin Panel</h3>
+        <p>ShopHub Admin Center</p>
+    </div>
+    <ul class="admin-nav">
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_dashboard.dashboard' %}active{% endif %}">
+                <span class="icon">📊</span> Dashboard
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_category.categories') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_category.categories' %}active{% endif %}">
+                <span class="icon">🗂️</span> All Categories
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_category.add_category') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_category.add_category' %}active{% endif %}">
+                <span class="icon">➕</span> Add Category
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_product.products') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_product.products' %}active{% endif %}">
+                <span class="icon">📦</span> All Products
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_product.add_product') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_product.add_product' %}active{% endif %}">
+                <span class="icon">🛒</span> Add Product
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_order.orders') }}"
+                class="admin-nav-link {% if 'admin_order' in request.endpoint %}active{% endif %}">
+                <span class="icon">🧾</span> Orders
+            </a>
+        </li>
+        <li class="admin-nav-item">
+            <a href="{{ url_for('admin_user.users') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_user.users' %}active{% endif %}">
+                <span class="icon">👥</span> Users
+            </a>
+        </li>
+    </ul>
+</aside>

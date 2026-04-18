@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="d-flex justify-center align-center" style="min-height: 70vh; padding: var(--spacing-lg) 0;">
+        <div class="card" style="max-width: 500px; width: 100%;">
+            <div class="card-header text-center">
+                <h2 class="card-title">Create Account 🚀</h2>
+                <p style="color: var(--text-secondary); margin: 0;">Join ShopHub today and start shopping!</p>
+            </div>
+
+            <div class="card-body">
+                <form method="POST" class="slide-in-up" data-submit-guard>
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control", placeholder="Choose a username", size=32) }}
+                        {% for error in form.username.errors %}
+                        <span class="form-error">⚠️ {{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control", placeholder="Enter your email address", size=32) }}
+                        {% for error in form.email.errors %}
+                        <span class="form-error">⚠️ {{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", placeholder="Create a strong password", size=32) }}
+                        {% for error in form.password.errors %}
+                        <span class="form-error">⚠️ {{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.two_password.label(class="form-label") }}
+                        {{ form.two_password(class="form-control", placeholder="Confirm your password", size=32) }}
+                        {% for error in form.two_password.errors %}
+                        <span class="form-error">⚠️ {{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="form-group" style="margin-bottom: var(--spacing-lg);">
+                        <label
+                            style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                            <input type="checkbox" required style="width: auto;">
+                            I agree to the <a href="#" style="color: var(--primary-color);">Terms & Conditions</a>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.submit(class="btn btn-primary btn-lg btn-block") }}
+                    </div>
+                </form>
+            </div>
+
+            <div style="text-align: center; padding-top: var(--spacing-md); border-top: 1px solid var(--border-color);">
+                <p style="color: var(--text-secondary); margin: 0;">
+                    Already have an account?
+                    <a href="{{ url_for('auth.login') }}" style="color: var(--primary-color); font-weight: 600;">Login
+                        here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

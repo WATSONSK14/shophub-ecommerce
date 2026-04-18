@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Categories{% endblock %}
+{% block description %}ShopHub product categories — easily find the product you’re looking for.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="shop-flash">
+    {% for category, message in messages %}
+    <div class="shop-flash-msg {{ category }}">
+        {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <span class="current">Categories</span>
+</nav>
+
+<!-- Page Header -->
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>🗂️ Categories</h1>
+        <p>{{ categories | length }} Category available</p>
+    </div>
+    <div class="shop-search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="cat-search" placeholder="Search category…" autocomplete="off" aria-label="Search category">
+    </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="shop-container">
+    {% if categories %}
+    <div class="categories-grid" id="categories-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('user_category.category_detail', name=cat.name, slug=cat.slug) }}" class="category-card"
+            id="cat-{{ cat.id }}">
+
+            <!-- Image -->
+            <div class="category-card-img">
+                {% if cat.image_url %}
+                <img src="{{ url_for('static', filename=cat.image_url) }}" alt="{{ cat.name | e }}" loading="lazy">
+                {% else %}
+                <div class="cat-no-img">🗂️</div>
+                {% endif %}
+            </div>
+
+            <!-- Body -->
+            <div class="category-card-body">
+                <div class="category-card-name">{{ cat.name }}</div>
+                {% if cat.description %}
+                <p class="category-card-desc">{{ cat.description }}</p>
+                {% endif %}
+                <span class="category-card-count">
+                    📦 {{ cat.products | selectattr('is_active') | list | length }} products
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- No results -->
+    <div class="shop-empty" id="no-results" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <h3>No results found</h3>
+        <p>No category matches your search term.</p>
+    </div>
+
+    {% else %}
+    <div class="shop-empty">
+        <div class="empty-icon">🗂️</div>
+        <h3>No category has been added yet</h3>
+        <p>Categories will appear here soon!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var input = document.getElementById('cat-search');
+        var grid = document.getElementById('categories-grid');
+        var noRes = document.getElementById('no-results');
+
+        if (!input || !grid) return;
+
+        input.addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase();
+            var cards = grid.querySelectorAll('.category-card');
+            var visible = 0;
+
+            cards.forEach(function (card) {
+                var match = card.textContent.toLowerCase().includes(q);
+                card.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+
+            if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — ShopHub{% endblock %}
+{% block description %}View all your orders.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="shop-flash">
+    {% for category, message in messages %}
+    <div class="shop-flash-msg {{ category }}">
+        {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('user_profile.profile') }}">👤 My Profile</a>
+    <span class="sep">›</span>
+    <span class="current">📦 My Orders</span>
+</nav>
+
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>📦 My Orders</h1>
+        <p>{{ orders | length }} orders</p>
+    </div>
+</div>
+
+<div class="shop-container">
+
+    {% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <a href="{{ url_for('user_profile.order_detail', order_id=order.id) }}" class="order-card">
+
+            <div class="order-card-left">
+                <div class="order-card-id">#{{ order.id }}</div>
+                <div class="order-card-date">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+                <div class="order-card-items">{{ order.order_items | length }} items</div>
+            </div>
+
+            <div class="order-card-center">
+                {% for item in order.order_items %}
+                <span class="order-card-product">{{ item.product_name }}</span>
+                {% if not loop.last %}<span class="order-card-sep">·</span>{% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="order-card-right">
+                <div class="order-card-total">₺{{ "%.2f" | format(order.total_price) }}</div>
+                <div class="order-status-badge status-{{ order.order_status }}">
+                    {% if order.order_status == 'pending' %}⏳ Pending
+                    {% elif order.order_status == 'shipped' %}🚚 Shipped
+                    {% elif order.order_status == 'delivered' %}✅ Delivered
+                    {% elif order.order_status == 'cancelled' %}❌ Cancelled
+                    {% else %}{{ order.order_status }}
+                    {% endif %}
+                </div>
+                <span class="order-card-arrow">›</span>
+            </div>
+
+        </a>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="shop-empty">
+        <div class="empty-icon">📦</div>
+        <h3>No orders yet</h3>
+        <p>Start shopping to place your first order.</p>
+        <a href="{{ url_for('user_product.products') }}" class="btn-cart btn"
+            style="display:inline-flex; margin-top:1.5rem; text-decoration:none;">
+            🛍️ Start Shopping
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

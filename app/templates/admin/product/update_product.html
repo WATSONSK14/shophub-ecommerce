@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Product — {{ product.name }}{% endblock %}
+{% block description %}Update the information for the {{ product.name }} product.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Dashboard</a>
+            <span class="sep">›</span>
+            <a href="{{ url_for('admin_product.products') }}">Products</a>
+            <span class="sep">›</span>
+            <span class="current">{{ product.name }}</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>Edit Product</h1>
+                <p>Update the <strong>{{ product.name }}</strong> product</p>
+            </div>
+            <a href="{{ url_for('admin_product.products') }}" class="admin-btn-secondary">
+                ← All Products
+            </a>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for cat_label, message in messages %}
+            <div class="flash flash-{{ cat_label }}">
+                {% if cat_label == 'danger' %}⚠️{% elif cat_label == 'success' %}✅{% elif cat_label == 'warning' %}⚡{%
+                else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Product meta info -->
+        <div class="product-meta-strip">
+            <span class="meta-pill meta-pill-id">🆔 #{{ product.id }}</span>
+            <span class="meta-pill meta-pill-slug">{{ product.slug }}</span>
+            {% if product.category %}
+            <span class="meta-pill meta-pill-cat">🗂️ {{ product.category.name }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <div class="form-card-icon">✏️</div>
+
+            <form method="POST" action="{{ url_for('admin_product.update_product', id=product.id) }}"
+                enctype="multipart/form-data" novalidate id="update-product-form">
+                {{ form.hidden_tag() }}
+
+                <div class="form-grid">
+
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="name">
+                            Product Name <span class="required">*</span>
+                        </label>
+                        {{ form.name(
+                        id="name",
+                        class="form-control" + (" is-invalid" if form.name.errors else ""),
+                        placeholder="e.g. Wireless Headphones…",
+                        autocomplete="off"
+                        ) }}
+                        {% if form.name.errors %}
+                        {% for error in form.name.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% else %}
+                        <p class="form-hint">Must be between 3 and 70 characters.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Kategori -->
+                    <div class="form-group">
+                        <label class="form-label" for="category_id">
+                            Category <span class="required">*</span>
+                        </label>
+                        {{ form.category_id(
+                        id="category_id",
+                        class="form-control" + (" is-invalid" if form.category_id.errors else "")
+                        ) }}
+                        {% if form.category_id.errors %}
+                        {% for error in form.category_id.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% else %}
+                        <p class="form-hint">Select the category for the product.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Fiyat -->
+                    <div class="form-group">
+                        <label class="form-label" for="price">
+                            Price (₺) <span class="required">*</span>
+                        </label>
+                        {{ form.price(
+                        id="price",
+                        class="form-control" + (" is-invalid" if form.price.errors else ""),
+                        placeholder="0.00",
+                        step="0.01",
+                        min="0.01"
+                        ) }}
+                        {% if form.price.errors %}
+                        {% for error in form.price.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% else %}
+                        <p class="form-hint">Must be at least 0.01 ₺.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Stok -->
+                    <div class="form-group">
+                        <label class="form-label" for="stock">
+                            Stock Quantity <span class="required">*</span>
+                        </label>
+                        {{ form.stock(
+                        id="stock",
+                        class="form-control" + (" is-invalid" if form.stock.errors else ""),
+                        placeholder="0",
+                        min="0"
+                        ) }}
+                        {% if form.stock.errors %}
+                        {% for error in form.stock.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% else %}
+                        <p class="form-hint">Enter the current stock quantity.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description (full row) -->
+                    <div class="form-group form-group-full">
+                        <label class="form-label" for="description">
+                            Product Description <span class="required">*</span>
+                        </label>
+                        {{ form.description(
+                        id="description",
+                        class="form-control" + (" is-invalid" if form.description.errors else ""),
+                        placeholder="Write a detailed description for the product…",
+                        rows="4"
+                        ) }}
+                        {% if form.description.errors %}
+                        {% for error in form.description.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% else %}
+                        <p class="form-hint">Must be between 10 and 500 characters.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Image (optional, full row) -->
+                    <div class="form-group form-group-full">
+                        <label class="form-label">
+                            Product Image
+                            <span style="color:rgba(255,255,255,.35); font-weight:400;">(optional — leave blank if you don't want to change)</span>
+                        </label>
+
+                        <!-- Current image -->
+                        <div class="current-image-box">
+                            {% if product.image_url %}
+                            <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name | e }}">
+                            <div class="current-image-info">
+                                <strong>Current Image</strong>
+                                <p>{{ product.image_url }}</p>
+                                <p>This file will be replaced if a new image is selected.</p>
+                            </div>
+                            {% else %}
+                            <div class="current-image-no-img">📷</div>
+                            <div class="current-image-info">
+                                <strong>No Image</strong>
+                                <p>No image assigned to this product yet.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Upload area -->
+                        <div class="image-upload-area" id="upload-area">
+                            {{ form.image(id="image", accept="image/*") }}
+                            <span class="upload-icon">📁</span>
+                            <p class="upload-label">Drag here for new image or <strong>choose file</strong>
+                            </p>
+                            <p class="upload-hint">JPG, JPEG, PNG or GIF · Current image will be kept if none selected</p>
+                        </div>
+
+                        <!-- New image preview -->
+                        <div id="image-preview">
+                            <img id="preview-img" src="" alt="New Image Preview">
+                            <button type="button" id="preview-remove" title="Remove image">✕</button>
+                        </div>
+
+                        {% if form.image.errors %}
+                        {% for error in form.image.errors %}<p class="error-msg">⛔ {{ error }}</p>{% endfor %}
+                        {% endif %}
+                    </div>
+
+                </div><!-- /form-grid -->
+
+                <hr class="form-divider">
+
+                <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+                    <button type="submit" class="btn-submit" id="submit-btn" style="flex:1; min-width:200px;">
+                        💾 Save Changes
+                    </button>
+                    <a href="{{ url_for('admin_product.products') }}" class="btn-submit" style="flex:1; min-width:200px; background:rgba(255,255,255,.07);
+                              border:1px solid rgba(255,255,255,.12); box-shadow:none; text-decoration:none;
+                              text-align:center; color:rgba(255,255,255,.7);">
+                        ✕ Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        'use strict';
+
+        var fileInput = document.getElementById('image');
+        var preview = document.getElementById('image-preview');
+        var previewImg = document.getElementById('preview-img');
+        var removeBtn = document.getElementById('preview-remove');
+        var uploadArea = document.getElementById('upload-area');
+
+        function showPreview(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                previewImg.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files[0]) showPreview(this.files[0]);
+            });
+        }
+
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function () {
+                fileInput.value = '';
+                previewImg.src = '';
+                preview.style.display = 'none';
+            });
+        }
+
+        /* Drag & drop */
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', function (e) {
+                e.preventDefault(); this.classList.add('dragover');
+            });
+            uploadArea.addEventListener('dragleave', function () {
+                this.classList.remove('dragover');
+            });
+            uploadArea.addEventListener('drop', function (e) {
+                e.preventDefault(); this.classList.remove('dragover');
+                var file = e.dataTransfer.files[0];
+                if (file) {
+                    var dt = new DataTransfer();
+                    dt.items.add(file);
+                    fileInput.files = dt.files;
+                    showPreview(file);
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

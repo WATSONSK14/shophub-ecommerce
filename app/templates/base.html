@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description"
+        content="{% block description %}Modern E-Commerce Platform - Shop the latest products{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}ecommerce, shop, online store, products{% endblock %}">
+    <meta name="author" content="WATSONSK14">
+
+    <title>{% block title %}E-Commerce{% endblock %} | ShopHub</title>
+
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+    <!-- Page-specific CSS -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="{{ url_for('main.home') }}" class="navbar-brand">
+                🛍️ ShopHub
+            </a>
+
+            <ul class="navbar-menu">
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('main.home') }}" class="navbar-link">Home</a></li>
+                <li><a href="{{ url_for('user_product.products') }}" class="navbar-link">Products</a></li>
+                <li><a href="{{ url_for('user_category.categories') }}" class="navbar-link">Categories</a></li>
+                <li><a href="{{ url_for('cart.cart') }}" class="navbar-link">🛒 Cart</a></li>
+                <li><a href="{{ url_for('user_profile.profile') }}" class="navbar-link">Profile</a></li>
+                <li>
+                    <form action="{{ url_for('auth.logout') }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+                {% else %}
+                <li><a href="{{ url_for('user_product.products') }}" class="navbar-link">Shop</a></li>
+                <li><a href="{{ url_for('user_category.categories') }}" class="navbar-link">Categories</a></li>
+                <li><a href="{{ url_for('main.about') }}" class="navbar-link">About</a></li>
+                <li><a href="{{ url_for('main.contact') }}" class="navbar-link">Contact</a></li>
+                <li><a href="{{ url_for('auth.login') }}" class="navbar-link">Login</a></li>
+                <li>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary"
+                        style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        Sign Up
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="page-wrapper">
+        <!-- Global Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="global-flash-container" style="position:relative; z-index:50; max-width:900px; margin:1.5rem auto 0; padding:0 1.5rem;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="margin-bottom:.75rem;">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% elif category == 'warning' %}⚡{% else %}ℹ️{% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block body %}
+        {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🛍️ ShopHub</h4>
+                    <p>Your premier destination for quality products and exceptional shopping experience.</p>
+                    <p style="margin-top: 1rem;">
+                        <strong>Follow Us:</strong><br>
+                        <a href="#" style="margin-right: 1rem;">Twitter</a>
+                        <a href="#" style="margin-right: 1rem;">Instagram</a>
+                        <a href="#">Facebook</a>
+                    </p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <p><a href="{{ url_for('main.about') }}">About Us</a></p>
+                    <p><a href="{{ url_for('user_product.products') }}">Products</a></p>
+                    <p><a href="{{ url_for('user_category.categories') }}">Categories</a></p>
+                    <p><a href="#">Special Offers</a></p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <p><a href="{{ url_for('main.contact') }}">Contact Us</a></p>
+                    <p><a href="#">Shipping Info</a></p>
+                    <p><a href="#">Returns</a></p>
+                    <p><a href="#">FAQ</a></p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <p><a href="#">Privacy Policy</a></p>
+                    <p><a href="#">Terms of Service</a></p>
+                    <p><a href="#">Cookie Policy</a></p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ShopHub. All rights reserved. | Developed by <a href="https://github.com/WATSONSK14"
+                        target="_blank">WATSONSK14</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== GLOBAL LOADING OVERLAY ===== -->
+    <div id="loading-overlay" aria-hidden="true">
+        <div class="loading-box">
+            <div class="loading-spinner">
+                <svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="spinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="25" cy="25" r="20" fill="none" stroke="url(#spinGrad)" stroke-width="4"
+                        stroke-linecap="round" stroke-dasharray="90 60">
+                        <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25"
+                            dur="0.9s" repeatCount="indefinite" />
+                    </circle>
+                </svg>
+            </div>
+            <p class="loading-text">Your transaction is being processed<span class="loading-dots"></span></p>
+            <p class="loading-sub">Please wait, do not close the page.</p>
+        </div>
+    </div>
+
+    <!-- ===== GLOBAL FORM SUBMIT GUARD ===== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const overlay = document.getElementById('loading-overlay');
+
+            /* Overlay aç */
+            function showOverlay() {
+                overlay.classList.add('active');
+                overlay.removeAttribute('aria-hidden');
+            }
+
+            /* Overlay kapat (hata / sayfa geri geldiğinde) */
+            function hideOverlay() {
+                overlay.classList.remove('active');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            /* Tüm data-submit-guard formlarına bağlan */
+            function attachGuards() {
+                document.querySelectorAll('form[data-submit-guard]').forEach(function (form) {
+                    var submitted = false;
+
+                    form.addEventListener('submit', function (e) {
+                        /* Zaten gönderiliyorsa engelle */
+                        if (submitted) {
+                            e.preventDefault();
+                            return;
+                        }
+
+                        /* HTML5 doğrulaması başarısızsa overlay açma */
+                        if (!form.checkValidity()) return;
+
+                        submitted = true;
+
+                        /* Submit butonunu kilitle */
+                        var btn = form.querySelector('[type="submit"]');
+                        if (btn) {
+                            btn.disabled = true;
+                            btn.dataset.originalText = btn.value || btn.textContent;
+                            if (btn.tagName === 'INPUT') {
+                                btn.value = 'Please wait...';
+                            } else {
+                                btn.textContent = 'Please wait...';
+                            }
+                        }
+
+                        showOverlay();
+                    });
+                });
+            }
+
+            /* Tarayıcı geri tuşu gibi nedenlerle açık kalan overlay'i kapat */
+            window.addEventListener('pageshow', function (e) {
+                if (e.persisted) hideOverlay();
+            });
+
+            document.addEventListener('DOMContentLoaded', attachGuards);
+        })();
+    </script>
+
+    <!-- Page-specific JavaScript -->
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

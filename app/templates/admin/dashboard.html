@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Admin{% endblock %}
+{% block description %}ShopHub admin panel overview.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('main.home') }}">🏠 Home</a>
+            <span class="sep">›</span>
+            <span class="current">📊 Dashboard</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>Dashboard</h1>
+                <p>Store overview</p>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- ── TOP KPI CARDS ──────────────────────────────────── -->
+        <div class="dash-kpi-grid">
+
+            <div class="dash-kpi-card">
+                <div class="dash-kpi-icon" style="background:linear-gradient(135deg,#667eea,#764ba2);">📦</div>
+                <div class="dash-kpi-info">
+                    <span class="dash-kpi-label">Total Products</span>
+                    <span class="dash-kpi-value">{{ total_products }}</span>
+                    <span class="dash-kpi-sub">{{ active_products }} active · {{ passive_products }} passive</span>
+                </div>
+            </div>
+
+            <div class="dash-kpi-card">
+                <div class="dash-kpi-icon" style="background:linear-gradient(135deg,#f5576c,#f093fb);">🧾</div>
+                <div class="dash-kpi-info">
+                    <span class="dash-kpi-label">Total Orders</span>
+                    <span class="dash-kpi-value">{{ total_orders }}</span>
+                    <span class="dash-kpi-sub">{{ pending_orders }} pending</span>
+                </div>
+            </div>
+
+            <div class="dash-kpi-card">
+                <div class="dash-kpi-icon" style="background:linear-gradient(135deg,#11998e,#38ef7d);">💰</div>
+                <div class="dash-kpi-info">
+                    <span class="dash-kpi-label">Total Revenue</span>
+                    <span class="dash-kpi-value">₺{{ "%.2f" | format(total_revenue) }}</span>
+                    <span class="dash-kpi-sub">From delivered orders</span>
+                </div>
+            </div>
+
+            <div class="dash-kpi-card">
+                <div class="dash-kpi-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">👥</div>
+                <div class="dash-kpi-info">
+                    <span class="dash-kpi-label">Total Users</span>
+                    <span class="dash-kpi-value">{{ total_users }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── SECONDARY STATS ────────────────────────────────── -->
+        <div class="stats-strip" style="margin-bottom:2rem;">
+            <div class="stat-card {% if low_stocks > 0 %}dash-alert-card{% endif %}">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-info">
+                    <p>Low Stock (≤5)</p>
+                    <h4 style="color:{% if low_stocks > 0 %}#f87171{% else %}inherit{% endif %};">{{ low_stocks }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🗂️</div>
+                <div class="stat-info">
+                    <p>Categories</p>
+                    <h4>{{ total_categories }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <p>Active Products</p>
+                    <h4>{{ active_products }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🙈</div>
+                <div class="stat-info">
+                    <p>Passive Products</p>
+                    <h4>{{ passive_products }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── RECENT ORDERS ──────────────────────────────────── -->
+        <div class="table-card">
+            <div class="dash-section-header">
+                <h2>Recent Orders</h2>
+                <a href="{{ url_for('admin_order.orders') }}" class="admin-btn-secondary">
+                    View All →
+                </a>
+            </div>
+
+            {% if recent_orders %}
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User ID</th>
+                            <th>Item Count</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><span class="id-badge">{{ order.id }}</span></td>
+                            <td><span class="id-badge">{{ order.user_id }}</span></td>
+                            <td>{{ order.order_items | length }} items</td>
+                            <td><strong>₺{{ "%.2f" | format(order.total_price) }}</strong></td>
+                            <td>
+                                <span class="admin-status-badge status-{{ order.order_status }}">
+                                    {% if order.order_status == 'pending' %}⏳ Pending
+                                    {% elif order.order_status == 'shipped' %}🚚 Shipped
+                                    {% elif order.order_status == 'delivered' %}✅ Delivered
+                                    {% elif order.order_status == 'cancelled' %}❌ Cancelled
+                                    {% else %}{{ order.order_status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_order.order_detail', order_id=order.id) }}" class="btn-icon"
+                                    title="Detail">👁️</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:3rem;">
+                <div class="empty-icon">🧾</div>
+                <h3>No orders yet</h3>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ── QUICK LINKS ────────────────────────────────────── -->
+        <div class="dash-quick-links">
+            <a href="{{ url_for('admin_product.add_product') }}" class="dash-quick-card">
+                <span class="dash-quick-icon">➕</span>
+                <span>Add Product</span>
+            </a>
+            <a href="{{ url_for('admin_category.add_category') }}" class="dash-quick-card">
+                <span class="dash-quick-icon">🗂️</span>
+                <span>Add Category</span>
+            </a>
+            <a href="{{ url_for('admin_order.orders') }}" class="dash-quick-card">
+                <span class="dash-quick-icon">🧾</span>
+                <span>Orders</span>
+            </a>
+            <a href="{{ url_for('admin_product.products') }}" class="dash-quick-card">
+                <span class="dash-quick-icon">📦</span>
+                <span>Products</span>
+            </a>
+        </div>
+
+    </main>
+</div>
+{% endblock %}

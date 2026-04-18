@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block description %}ShopHub — Premium products, fast delivery, secure shopping. Discover the latest collections today.{% endblock %}
+
+{% block body %}
+
+<!-- ===== HERO ===== -->
+<section class="sh-hero">
+    <div class="sh-hero-bg"></div>
+    <div class="sh-hero-content">
+        <span class="sh-hero-badge">✦ New Arrivals Available</span>
+        <h1>Shop Smarter.<br><span class="sh-gradient-text">Live Better.</span></h1>
+        <p>Discover thousands of premium products curated just for you — fast delivery, secure checkout, unbeatable prices.</p>
+        <div class="sh-hero-actions">
+            <a href="{{ url_for('user_product.products') }}" class="btn btn-primary btn-lg">🛒 Browse Products</a>
+            <a href="{{ url_for('user_category.categories') }}" class="btn btn-secondary btn-lg">📂 View Categories</a>
+        </div>
+        <div class="sh-hero-stats">
+            <div class="sh-stat"><span>10K+</span><small>Products</small></div>
+            <div class="sh-stat-divider"></div>
+            <div class="sh-stat"><span>50K+</span><small>Customers</small></div>
+            <div class="sh-stat-divider"></div>
+            <div class="sh-stat"><span>4.9★</span><small>Rating</small></div>
+        </div>
+    </div>
+    <div class="sh-hero-visual">
+        <div class="sh-hero-card sh-hc1">🎧<span>New Drop</span></div>
+        <div class="sh-hero-card sh-hc2">📱<span>Best Seller</span></div>
+        <div class="sh-hero-card sh-hc3">👟<span>Trending</span></div>
+        <div class="sh-hero-glow"></div>
+    </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-features-grid">
+            <div class="sh-feature-card">
+                <div class="sh-feature-icon">⚡</div>
+                <h3>Fast Delivery</h3>
+                <p>Same-day dispatch. Free shipping on orders over $50.</p>
+            </div>
+            <div class="sh-feature-card">
+                <div class="sh-feature-icon">🔒</div>
+                <h3>Secure Payments</h3>
+                <p>256-bit SSL encryption. Your data is always safe with us.</p>
+            </div>
+            <div class="sh-feature-card">
+                <div class="sh-feature-icon">↩️</div>
+                <h3>Easy Returns</h3>
+                <p>30-day hassle-free returns. No questions asked.</p>
+            </div>
+            <div class="sh-feature-card">
+                <div class="sh-feature-icon">🎯</div>
+                <h3>Curated Quality</h3>
+                <p>Every product is carefully selected by our expert team.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+{% if categories %}
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-section-header">
+            <h2>Shop by Category</h2>
+            <a href="{{ url_for('user_category.categories') }}" class="sh-see-all">View All →</a>
+        </div>
+        <div class="sh-categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('user_category.category_detail', name=cat.name, slug=cat.slug) }}" class="sh-cat-card">
+                <div class="sh-cat-icon">🏷️</div>
+                <h4>{{ cat.name }}</h4>
+                <span>{{ cat.products | length }} products</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== LATEST PRODUCTS ===== -->
+{% if products %}
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-section-header">
+            <h2>Latest Products</h2>
+            <a href="{{ url_for('user_product.products') }}" class="sh-see-all">View All →</a>
+        </div>
+        <div class="sh-products-grid">
+            {% for product in products %}
+            <a href="{{ url_for('user_product.product_detail', name=product.name, slug=product.slug) }}" class="sh-product-card">
+                <div class="sh-product-img">
+                    {% if product.image_url %}
+                    <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="sh-product-no-img">📦</div>
+                    {% endif %}
+                    {% if product.stock <= 5 and product.stock > 0 %}
+                    <span class="sh-product-badge sh-badge-warn">Only {{ product.stock }} left</span>
+                    {% elif product.stock == 0 %}
+                    <span class="sh-product-badge sh-badge-out">Out of Stock</span>
+                    {% endif %}
+                </div>
+                <div class="sh-product-info">
+                    <h4>{{ product.name }}</h4>
+                    <span class="sh-product-price">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== CTA BANNER ===== -->
+<section class="sh-cta-banner">
+    <div class="container">
+        <h2>Ready to find your next favourite?</h2>
+        <p>Join thousands of happy shoppers who trust ShopHub every day.</p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+        {% else %}
+        <a href="{{ url_for('user_product.products') }}" class="btn btn-primary btn-lg">🛒 Start Shopping</a>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+/* ===== HERO ===== */
+.sh-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 5rem 6vw 4rem;
+    overflow: hidden;
+    min-height: 90vh;
+}
+.sh-hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(102,126,234,.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(118,75,162,.12) 0%, transparent 50%);
+    pointer-events: none;
+}
+.sh-hero-content { position: relative; z-index: 2; }
+.sh-hero-badge {
+    display: inline-block;
+    background: rgba(102,126,234,.15);
+    border: 1px solid rgba(102,126,234,.3);
+    color: #818cf8;
+    padding: .4rem 1rem;
+    border-radius: 50px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: .04em;
+}
+.sh-hero-content h1 {
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+}
+.sh-gradient-text {
+    background: linear-gradient(135deg, #667eea, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.sh-hero-content p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+.sh-hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.sh-hero-stats { display: flex; align-items: center; gap: 1.5rem; }
+.sh-stat span { display: block; font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
+.sh-stat small { font-size: .8rem; color: var(--text-secondary); }
+.sh-stat-divider { width: 1px; height: 36px; background: var(--border-light, rgba(255,255,255,.1)); }
+
+/* Hero visual */
+.sh-hero-visual {
+    position: relative;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sh-hero-glow {
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102,126,234,.25) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+}
+.sh-hero-card {
+    position: absolute;
+    background: rgba(255,255,255,.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 20px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+    animation: float 4s ease-in-out infinite;
+}
+.sh-hero-card span { font-size: .75rem; font-weight: 600; color: #818cf8; letter-spacing: .08em; text-transform: uppercase; }
+.sh-hc1 { top: 10%; left: 5%; animation-delay: 0s; }
+.sh-hc2 { top: 35%; right: 5%; animation-delay: 1s; }
+.sh-hc3 { bottom: 12%; left: 20%; animation-delay: 2s; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes pulse { 0%,100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.1); opacity: 1; } }
+
+/* ===== SECTIONS ===== */
+.sh-section { padding: 4rem 6vw; }
+.sh-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+.sh-section-header h2 { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+.sh-see-all {
+    font-size: .9rem;
+    color: #818cf8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity .2s;
+}
+.sh-see-all:hover { opacity: .7; }
+
+/* Features */
+.sh-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+.sh-feature-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: transform .25s, border-color .25s;
+}
+.sh-feature-card:hover { transform: translateY(-4px); border-color: rgba(102,126,234,.3); }
+.sh-feature-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+.sh-feature-card h3 { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: .5rem; }
+.sh-feature-card p { font-size: .875rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Categories */
+.sh-categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+.sh-cat-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all .25s;
+}
+.sh-cat-card:hover { background: rgba(102,126,234,.08); border-color: rgba(102,126,234,.3); transform: translateY(-3px); }
+.sh-cat-icon { font-size: 2rem; margin-bottom: .75rem; }
+.sh-cat-card h4 { font-size: .9rem; font-weight: 700; color: var(--text-primary); margin-bottom: .25rem; }
+.sh-cat-card span { font-size: .75rem; color: var(--text-secondary); }
+
+/* Products */
+.sh-products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+.sh-product-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: all .25s;
+}
+.sh-product-card:hover { transform: translateY(-4px); border-color: rgba(102,126,234,.3); box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+.sh-product-img {
+    position: relative;
+    height: 180px;
+    background: rgba(0,0,0,.2);
+    overflow: hidden;
+}
+.sh-product-img img { width: 100%; height: 100%; object-fit: cover; }
+.sh-product-no-img { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 3rem; }
+.sh-product-badge {
+    position: absolute;
+    top: .6rem; right: .6rem;
+    padding: .25rem .6rem;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.sh-badge-warn { background: rgba(251,191,36,.2); color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+.sh-badge-out { background: rgba(248,113,113,.2); color: #f87171; border: 1px solid rgba(248,113,113,.3); }
+.sh-product-info { padding: 1rem; }
+.sh-product-info h4 { font-size: .9rem; font-weight: 600; color: var(--text-primary); margin-bottom: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-product-price { font-size: 1rem; font-weight: 800; color: #818cf8; }
+
+/* CTA Banner */
+.sh-cta-banner {
+    margin: 2rem 6vw 4rem;
+    background: linear-gradient(135deg, rgba(102,126,234,.15), rgba(118,75,162,.1));
+    border: 1px solid rgba(102,126,234,.2);
+    border-radius: 24px;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+.sh-cta-banner h2 { font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 1rem; }
+.sh-cta-banner p { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .sh-hero { grid-template-columns: 1fr; min-height: auto; padding: 3rem 6vw; }
+    .sh-hero-visual { display: none; }
+}
+@media (max-width: 600px) {
+    .sh-hero-actions { flex-direction: column; }
+    .sh-products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+{% endblock %}

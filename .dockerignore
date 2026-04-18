@@ -1,0 +1,12 @@
+# Docker build sırasında gereksiz dosyaları dışarıda tutar
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.vscode
+.idea
+htmlcov
+.coverage
+logs/
+# NOT: instance/ klasörünü buraya EKLEMDİK çünkü DB'yi olduğu gibi yüklemek istiyorsun.

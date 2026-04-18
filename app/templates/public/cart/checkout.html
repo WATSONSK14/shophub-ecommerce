@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — ShopHub{% endblock %}
+{% block description %}Review and confirm your products to complete your order.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('cart.cart') }}">🛒 My Cart</a>
+    <span class="sep">›</span>
+    <span class="current">💳 Checkout</span>
+</nav>
+
+<!-- Page Header -->
+<div class="shop-header">
+    <div class="shop-header-title">
+        <h1>💳 Order Summary</h1>
+        <p>{{ items | length }} items — please review and confirm</p>
+    </div>
+</div>
+
+<div class="shop-container">
+    <div class="checkout-wrapper">
+
+        <!-- Left: Order Items -->
+        <div class="checkout-items">
+            <div class="checkout-section-title">Your Items</div>
+
+            {% for product, quantity, item_total in items %}
+            <div class="checkout-item">
+
+                <!-- Image -->
+                <div class="checkout-item-img">
+                    {% if product.image_url %}
+                    <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name | e }}">
+                    {% else %}
+                    <div class="checkout-item-no-img">📦</div>
+                    {% endif %}
+                </div>
+
+                <!-- Info -->
+                <div class="checkout-item-info">
+                    <span class="checkout-item-name">{{ product.name }}</span>
+                    {% if product.category %}
+                    <span class="checkout-item-cat">{{ product.category.name }}</span>
+                    {% endif %}
+                    <span class="checkout-item-unit">Unit: ₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
+                </div>
+
+                <!-- Qty badge -->
+                <div class="checkout-item-qty-badge">× {{ quantity }}</div>
+
+                <!-- Subtotal -->
+                <div class="checkout-item-subtotal">₺{{ "{:,.0f}".format(item_total).replace(',', '.') }}</div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Right: Confirm Panel -->
+        <div class="checkout-panel">
+            <div class="checkout-section-title">Order Total</div>
+
+            <div class="checkout-rows">
+                {% for product, quantity, item_total in items %}
+                <div class="checkout-row">
+                    <span class="checkout-row-name">{{ product.name }} × {{ quantity }}</span>
+                    <span>₺{{ "{:,.0f}".format(item_total).replace(',', '.') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="checkout-divider"></div>
+
+            <div class="checkout-total">
+                <span>Grand Total</span>
+                <span class="checkout-total-price">₺{{ "{:,.0f}".format(total_price).replace(',', '.') }}</span>
+            </div>
+
+            <!-- Confirm Form -->
+            <form method="POST" action="{{ url_for('payment.create_checkout_session') }}" id="confirm-form">
+                {{ form.hidden_tag() }}
+                <button type="submit" class="btn-confirm-order" id="confirm-btn">
+                    ✅ Confirm Order
+                </button>
+            </form>
+
+            <a href="{{ url_for('cart.cart') }}" class="btn-back-shop"
+                style="display:flex; justify-content:center; margin-top:.75rem;">
+                ← Back to Cart
+            </a>
+
+            <!-- Trust badges -->
+            <div class="checkout-trust">
+                <span>🔒 Secure Payment</span>
+                <span>📦 Fast Shipping</span>
+                <span>↩️ Easy Returns</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /* Lock confirm button after submit */
+    var form = document.getElementById('confirm-form');
+    var btn = document.getElementById('confirm-btn');
+
+    if (form && btn) {
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = '⏳ Processing...';
+        });
+    }
+</script>
+{% endblock %}

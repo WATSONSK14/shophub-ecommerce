@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Category — {{ category.name }}{% endblock %}
+{% block description %}Update the name and description for the {{ category.name }} category.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Dashboard</a>
+            <span class="sep">›</span>
+            <a href="{{ url_for('admin_category.categories') }}">Categories</a>
+            <span class="sep">›</span>
+            <span class="current">{{ category.name }}</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>Edit Category</h1>
+                <p>Update the <strong>{{ category.name }}</strong> category</p>
+            </div>
+            <a href="{{ url_for('admin_category.categories') }}" class="admin-btn-secondary">
+                ← All Categories
+            </a>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for cat_label, message in messages %}
+            <div class="flash flash-{{ cat_label }}">
+                {% if cat_label == 'danger' %}⚠️{% elif cat_label == 'success' %}✅{% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Info Strip -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">🆔</div>
+                <div class="stat-info">
+                    <p>Category ID</p>
+                    <h4>{{ category.id }}</h4>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔗</div>
+                <div class="stat-info">
+                    <p>Slug</p>
+                    <h4>{{ category.slug }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <div class="form-card-icon">✏️</div>
+
+            <form method="POST" action="{{ url_for('admin_category.update_category', id=category.id) }}" novalidate
+                enctype="multipart/form-data" data-submit-guard>
+                {{ form.hidden_tag() }}
+
+                <!-- Kategori Adı -->
+                <div class="form-group">
+                    <label class="form-label" for="name">
+                        Category Name <span class="required">*</span>
+                    </label>
+                    {{ form.name(
+                    id="name",
+                    class="form-control" + (" is-invalid" if form.name.errors else ""),
+                    placeholder="e.g. Electronics, Clothing, Books…",
+                    autocomplete="off"
+                    ) }}
+                    {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                    <p class="error-msg">⛔ {{ error }}</p>
+                    {% endfor %}
+                    {% else %}
+                    <p class="form-hint">Must be between 3 and 100 characters.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Açıklama -->
+                <div class="form-group">
+                    <label class="form-label" for="description">
+                        Description <span class="required">*</span>
+                    </label>
+                    {{ form.description(
+                    id="description",
+                    class="form-control" + (" is-invalid" if form.description.errors else ""),
+                    placeholder="Enter a brief description for this category…",
+                    autocomplete="off"
+                    ) }}
+                    {% if form.description.errors %}
+                    {% for error in form.description.errors %}
+                    <p class="error-msg">⛔ {{ error }}</p>
+                    {% endfor %}
+                    {% else %}
+                    <p class="form-hint">Must be between 5 and 300 characters.</p>
+                    {% endif %}
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Image (optional, full row) -->
+                <div class="form-group form-group-full">
+                    <label class="form-label">
+                        Category Image
+                        <span style="font-weight:400; color:rgba(255,255,255,.4);">(keep empty to maintain current image)</span>
+                    </label>
+
+                    <!-- Current image -->
+                    <div class="current-image-box">
+                        {% if category.image_url %}
+                        <img src="{{ url_for('static', filename=category.image_url) }}" alt="{{ category.name | e }}">
+                        <div class="current-image-info">
+                            <strong>Current Image</strong>
+                            <code style="font-size:.75rem; color:rgba(255,255,255,.4);">{{ category.image_url }}</code>
+                        </div>
+                        {% else %}
+                        <div class="current-image-no-img">🖼️ No image added</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Upload area -->
+                    <div class="image-upload-area" id="upload-area">
+                        {{ form.image(id="image", accept="image/*") }}
+                        <span class="upload-icon">📁</span>
+                        <span class="upload-label">Choose file or drag here</span>
+                        <p class="upload-hint">JPG, JPEG, PNG or GIF · Current image will be kept if none selected</p>
+                    </div>
+                    {% if form.image.errors %}
+                    {% for error in form.image.errors %}
+                    <p class="error-msg">⛔ {{ error }}</p>
+                    {% endfor %}
+                    {% endif %}
+
+                    <!-- New image preview -->
+                    <div id="image-preview">
+                        <img id="preview-img" src="" alt="New Image Preview">
+                        <button type="button" id="preview-remove" title="Remove image">✕</button>
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        💾 Save Changes
+                    </button>
+                </div>
+            </form>
+
+            <!-- Category delete form (POST) — separate from update form -->
+            <form method="POST" action="{{ url_for('admin_category.delete_category', id=category.id) }}"
+                id="delete-form" style="display:inline;">
+                {{ form.hidden_tag() }}
+                <button type="button" class="btn-submit" id="delete-btn" data-name="{{ category.name | e }}"
+                    style="background: linear-gradient(135deg,#e53e3e,#c53030); margin-top:.5rem;">
+                    🗑️ Delete Category
+                </button>
+            </form>
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        /* Delete button — confirmation then form submit */
+        var deleteBtn = document.getElementById('delete-btn');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function () {
+                var name = this.getAttribute('data-name') || '?';
+                if (confirm('\u26a0\ufe0f Are you sure you want to delete the "' + name + '" category?\n\nThis action cannot be undone!')) {
+                    document.getElementById('delete-form').submit();
+                }
+            });
+        }
+
+        /* Image drag-drop upload area + live preview */
+        var area = document.getElementById('upload-area');
+        var input = document.getElementById('image');
+        var preview = document.getElementById('image-preview');
+        var img = document.getElementById('preview-img');
+        var rmv = document.getElementById('preview-remove');
+
+        if (area && input) {
+            area.addEventListener('click', function (e) {
+                if (e.target !== input) input.click();
+            });
+            ['dragover', 'dragenter'].forEach(function (ev) {
+                area.addEventListener(ev, function (e) { e.preventDefault(); area.classList.add('drag-over'); });
+            });
+            ['dragleave', 'drop'].forEach(function (ev) {
+                area.addEventListener(ev, function (e) { e.preventDefault(); area.classList.remove('drag-over'); });
+            });
+            area.addEventListener('drop', function (e) {
+                if (e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    showPreview(e.dataTransfer.files[0]);
+                }
+            });
+            input.addEventListener('change', function () {
+                if (this.files[0]) showPreview(this.files[0]);
+            });
+        }
+
+        function showPreview(file) {
+            var reader = new FileReader();
+            reader.onload = function (e) { img.src = e.target.result; preview.style.display = 'block'; };
+            reader.readAsDataURL(file);
+        }
+
+        if (rmv) {
+            rmv.addEventListener('click', function () {
+                img.src = ''; input.value = ''; preview.style.display = 'none';
+            });
+        }
+    })();
+</script>
+{% endblock %}

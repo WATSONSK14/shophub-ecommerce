@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}All Categories{% endblock %}
+{% block description %}View and manage all product categories in your store.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- Breadcrumb -->
+        <nav class="admin-breadcrumb" aria-label="breadcrumb">
+            <a href="{{ url_for('admin_dashboard.dashboard') }}">🏠 Home</a>
+            <span class="sep">›</span>
+            <span class="current">Categories</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="admin-page-header">
+            <div class="admin-page-title">
+                <h1>All Categories</h1>
+                <p>Manage your store categories here</p>
+            </div>
+            <a href="{{ url_for('admin_category.add_category') }}" class="admin-btn-primary">
+                ➕ New Category
+            </a>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {% if category == 'danger' %}⚠️{% elif category == 'success' %}✅{% else %}ℹ️{% endif %}
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Stats Strip -->
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">🗂️</div>
+                <div class="stat-info">
+                    <p>Total Categories</p>
+                    <h4>{{ all_categories | length }}</h4>
+                </div>
+            </div>
+        </div>
+
+        {% if all_categories %}
+
+        <!-- Search -->
+        <div class="search-bar-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="category-search" placeholder="Search categories…" aria-label="Search categories"
+                autocomplete="off">
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table class="admin-table" aria-label="Kategori listesi">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="category-tbody">
+                        {% for cat in all_categories %}
+                        <tr class="cat-row">
+                            <td><span class="id-badge">{{ cat.id }}</span></td>
+                            <td>
+                                <div class="product-thumb">
+                                    {% if cat.image_url %}
+                                    <img src="{{ url_for('static', filename=cat.image_url) }}" alt="{{ cat.name | e }}">
+                                    {% else %}
+                                    🖼️
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td><span class="cat-name">{{ cat.name }}</span></td>
+                            <td class="desc-cell" title="{{ cat.description }}">
+                                {{ cat.description if cat.description else '—' }}
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('admin_category.category_detail', id=cat.id) }}"
+                                        class="btn-icon" title="View Details" aria-label="View {{ cat.name | e }} details">
+                                        👁️
+                                    </a>
+                                    <a href="{{ url_for('admin_category.update_category', id=cat.id) }}"
+                                        class="btn-icon btn-icon-edit" title="Edit"
+                                        aria-label="Edit {{ cat.name | e }}">
+                                        ✏️
+                                    </a>
+                                    <!-- Delete form (POST) -->
+                                    <form method="POST"
+                                        action="{{ url_for('admin_category.delete_category', id=cat.id) }}"
+                                        class="delete-form" style="display:inline;">
+                                        {{ form.hidden_tag() }}
+                                        <button type="button" class="btn-icon btn-icon-delete" title="Delete"
+                                            aria-label="Delete {{ cat.name | e }}" data-name="{{ cat.name | e }}">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="no-results" id="no-results">
+                    No categories found matching your search.
+                </p>
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="table-card">
+            <div class="empty-state">
+                <div class="empty-icon">🗂️</div>
+                <h3>No Categories Yet</h3>
+                <p>Start by adding your first category to your store.</p>
+                <a href="{{ url_for('admin_category.add_category') }}">➕ Add Your First Category</a>
+            </div>
+        </div>
+
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin_category.js') }}"></script>
+{% endblock %}

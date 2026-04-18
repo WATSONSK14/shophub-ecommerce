@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block description %}{{ product.description[:150] if product.description else product.name }} — Available on ShopHub.{%
+endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- Breadcrumb -->
+<nav class="shop-breadcrumb" aria-label="breadcrumb">
+    <a href="{{ url_for('main.home') }}">🏠 Home</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('user_product.products') }}">Products</a>
+    {% if product.category %}
+    <span class="sep">›</span>
+    <a href="{{ url_for('user_category.category_detail', name=product.category.name, slug=product.category.slug) }}">
+        {{ product.category.name }}
+    </a>
+    {% endif %}
+    <span class="sep">›</span>
+    <span class="current">{{ product.name }}</span>
+</nav>
+
+<!-- Main Content -->
+<div class="product-detail-wrapper">
+
+    <!-- Two-column grid -->
+    <div class="product-detail-grid">
+
+        <!-- Left: Image -->
+        <div class="product-detail-img-wrap">
+            {% if product.image_url %}
+            <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name | e }}">
+            {% else %}
+            <div class="no-img-lg">📦</div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Info -->
+        <div class="product-detail-info">
+
+            {% if product.category %}
+            <span class="product-detail-cat">{{ product.category.name }}</span>
+            {% endif %}
+
+            <h1 class="product-detail-name">{{ product.name }}</h1>
+
+            <div class="product-detail-price">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</div>
+
+            <!-- Stock status -->
+            {% if product.stock == 0 %}
+            <span class="product-detail-stock stock-out">🔴 Out of Stock</span>
+            {% elif product.stock <= 5 %} <span class="product-detail-stock stock-low">⚠️ Only {{ product.stock }}
+                left</span>
+                {% else %}
+                <span class="product-detail-stock stock-ok">✅ In Stock ({{ product.stock }} units)</span>
+                {% endif %}
+
+                {% if product.description %}
+                <p class="product-detail-desc">{{ product.description }}</p>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="product-detail-actions">
+                    {% if product.stock > 0 %}
+                    <!-- Add to cart form (POST) -->
+                    <form method="POST" action="{{ url_for('cart.add_to_cart', id=product.id) }}" style="flex:1;">
+                        {{ form.hidden_tag() }}
+                        <button type="submit" class="btn-cart btn" style="width:100%;">
+                            🛒 Add to Cart
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="btn-cart btn" disabled
+                        style="opacity:.5; cursor:not-allowed; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); flex:1;">
+                        🚫 Out of Stock
+                    </button>
+                    {% endif %}
+                    <a href="{{ url_for('user_product.products') }}" class="btn-back-shop">
+                        ← Continue Shopping
+                    </a>
+                </div>
+
+                <!-- Meta info -->
+                <div
+                    style="font-size:.8rem; color:var(--text-muted); margin-top:.5rem; display:flex; flex-direction:column; gap:.25rem;">
+                    <span>🔗 Slug: <code>{{ product.slug }}</code></span>
+                    <span>📅 Added: {{ product.created_at.strftime('%d.%m.%Y') }}</span>
+                </div>
+        </div>
+    </div>
+
+    <!-- Related products from same category -->
+    {% if product.category and product.category.products | selectattr('is_active') | list | length > 1 %}
+    <div class="related-section">
+        <h2>Other Products in this Category</h2>
+        <div class="products-grid">
+            {% for rel in product.category.products %}
+            {% if rel.id != product.id and rel.is_active %}
+            <article class="product-card">
+                <a href="{{ url_for('user_product.product_detail', name=rel.name, slug=rel.slug) }}"
+                    class="product-card-img">
+                    {% if rel.image_url %}
+                    <img src="{{ url_for('static', filename=rel.image_url) }}" alt="{{ rel.name | e }}" loading="lazy">
+                    {% else %}
+                    <div class="no-img">📦</div>
+                    {% endif %}
+                </a>
+                <div class="product-card-body">
+                    <div class="product-card-name">{{ rel.name }}</div>
+                    <div class="product-card-footer">
+                        <span class="product-card-price">₺{{ "{:,.0f}".format(rel.price).replace(',', '.') }}</span>
+                        <a href="{{ url_for('user_product.product_detail', name=rel.name, slug=rel.slug) }}"
+                            class="product-card-action">Details →</a>
+                    </div>
+                </div>
+            </article>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
