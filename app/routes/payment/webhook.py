@@ -6,10 +6,14 @@ import os
 
 webhook_bp = Blueprint("webhook", __name__, url_prefix="/webhook")
 
-endpoint_secret = os.getenv("STRIPE_WEBHOOK_SECRET")
-
 @webhook_bp.route("/stripe", methods=["POST"])
 def stripe_webhook():
+    endpoint_secret = os.getenv("STRIPE_WEBHOOK_SECRET")
+    
+    if not endpoint_secret:
+        current_app.logger.error("Stripe Webhook: STRIPE_WEBHOOK_SECRET environment variable is MISSING!")
+        return "Webhook secret missing", 500
+
     payload = request.data
     sig_header = request.headers.get("Stripe-Signature")
 
@@ -18,8 +22,8 @@ def stripe_webhook():
     except ValueError:
         current_app.logger.error("Stripe Webhook: Invalid payload")
         return "Invalid payload", 400
-    except stripe.error.SignatureVerificationError:
-        current_app.logger.error("Stripe Webhook: Invalid signature")
+    except stripe.error.SignatureVerificationError as e:
+        current_app.logger.error(f"Stripe Webhook: Invalid signature - {str(e)}")
         return "Invalid signature", 400
 
     session_obj = event["data"]["object"]
