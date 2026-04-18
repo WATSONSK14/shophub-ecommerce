@@ -98,7 +98,7 @@
                             <td><span class="id-badge">{{ order.id }}</span></td>
                             <td><span class="id-badge">{{ order.user_id }}</span></td>
                             <td>{{ order.order_items | length }} items</td>
-                            <td><strong>₺{{ "%.2f" | format(order.total_price) }}</strong></td>
+                            <td><strong>₺{{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</strong></td>
                             <td>
                                 <span class="admin-status-badge status-{{ order.order_status }}">
                                     {% if order.order_status == 'pending' %}⏳ Pending

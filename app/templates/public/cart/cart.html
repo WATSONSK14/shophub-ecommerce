@@ -121,7 +121,7 @@
                 {% for item in items %}
                 <div class="cart-summary-row">
                     <span class="cart-sum-name">{{ item.product.name }} × {{ item.quantity }}</span>
-                    <span>₺{{ "%.2f" | format(item.item_total) }}</span>
+                    <span>₺{{ "{:,.0f}".format(item.item_total).replace(',', '.') }}</span>
                 </div>
                 {% endfor %}
             </div>

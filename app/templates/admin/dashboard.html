@@ -68,7 +68,7 @@
                 <div class="dash-kpi-icon" style="background:linear-gradient(135deg,#11998e,#38ef7d);">💰</div>
                 <div class="dash-kpi-info">
                     <span class="dash-kpi-label">Total Revenue</span>
-                    <span class="dash-kpi-value">₺{{ "%.2f" | format(total_revenue) }}</span>
+                    <span class="dash-kpi-value">₺{{ "{:,.0f}".format(total_revenue).replace(',', '.') }}</span>
                     <span class="dash-kpi-sub">From delivered orders</span>
                 </div>
             </div>
@@ -144,7 +144,7 @@
                             <td><span class="id-badge">{{ order.id }}</span></td>
                             <td><span class="id-badge">{{ order.user_id }}</span></td>
                             <td>{{ order.order_items | length }} items</td>
-                            <td><strong>₺{{ "%.2f" | format(order.total_price) }}</strong></td>
+                            <td><strong>₺{{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</strong></td>
                             <td>
                                 <span class="admin-status-badge status-{{ order.order_status }}">
                                     {% if order.order_status == 'pending' %}⏳ Pending

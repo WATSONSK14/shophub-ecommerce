@@ -89,7 +89,7 @@
                 <div class="prod-hero-stats">
                     <div class="prod-stat">
                         <span class="prod-stat-label">Price</span>
-                        <span class="prod-stat-value prod-stat-price">₺{{ "%.2f" | format(product.price) }}</span>
+                        <span class="prod-stat-value prod-stat-price">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
                     </div>
                     <div class="prod-stat">
                         <span class="prod-stat-label">Stock</span>
@@ -143,14 +143,14 @@
                 <div class="stat-icon">💰</div>
                 <div class="stat-info">
                     <p>Unit Price</p>
-                    <h4>₺{{ "%.2f" | format(product.price) }}</h4>
+                    <h4>₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</h4>
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon">📦</div>
                 <div class="stat-info">
                     <p>Total Stock Value</p>
-                    <h4>₺{{ "%.2f" | format(product.price * product.stock) }}</h4>
+                    <h4>₺{{ "{:,.0f}".format(product.price * product.stock).replace(',', '.') }}</h4>
                 </div>
             </div>
         </div>
@@ -182,7 +182,7 @@
 
                 <div class="prod-detail-row">
                     <span class="prod-detail-key">Price</span>
-                    <span class="prod-detail-val price-cell">₺{{ "%.2f" | format(product.price) }}</span>
+                    <span class="prod-detail-val price-cell">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
                 </div>
 
                 <div class="prod-detail-row">

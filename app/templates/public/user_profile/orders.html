@@ -60,7 +60,7 @@
             </div>
 
             <div class="order-card-right">
-                <div class="order-card-total">₺{{ "%.2f" | format(order.total_price) }}</div>
+                <div class="order-card-total">₺{{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</div>
                 <div class="order-status-badge status-{{ order.order_status }}">
                     {% if order.order_status == 'pending' %}⏳ Pending
                     {% elif order.order_status == 'shipped' %}🚚 Shipped

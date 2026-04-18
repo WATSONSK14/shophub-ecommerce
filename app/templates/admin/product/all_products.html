@@ -76,8 +76,7 @@
                     <p>Average Price</p>
                     <h4>
                         {% if all_products %}
-                        ₺{{ "%.0f" | format(all_products | map(attribute='price') | list | sum / (all_products |
-                        length)) }}
+                        ₺{{ "{:,.0f}".format(all_products | map(attribute='price') | list | sum / (all_products | length)).replace(',', '.') }}
                         {% else %}—{% endif %}
                     </h4>
                 </div>
@@ -131,7 +130,7 @@
                                     {{ product.category.name if product.category else '—' }}
                                 </span>
                             </td>
-                            <td class="price-cell">₺{{ "%.2f" | format(product.price) }}</td>
+                            <td class="price-cell">₺{{ "{:,.0f}".format(product.price).replace(',', '.') }}</td>
                             <td>
                                 {% if product.stock <= 5 %} <span class="stock-low">{{ product.stock }} ⚠️</span>
                                     {% else %}
