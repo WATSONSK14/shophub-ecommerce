@@ -1,11 +1,13 @@
-# Environment variables
+# ========================
+# ShopHub - .gitignore
+# ========================
+
+# --- Security (CRITICAL) ---
+# Never push secrets or database to GitHub
 .env
+instance/
 
-# Database
-# NOT: Eğer DB'yi GitHub'a atmak istemiyorsan (güvenlik için) aşağıdaki yorum satırını kaldır:
-# instance/
-
-# Python caching
+# --- Python ---
 __pycache__/
 *.pyc
 *.pyo
@@ -16,8 +18,12 @@ venv/
 .venv/
 pip-log.txt
 pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+*.egg
 
-# Testing
+# --- Testing ---
 .tox/
 .coverage
 .cache
@@ -26,13 +32,22 @@ coverage.xml
 *,cover
 .hypothesis/
 .pytest_cache/
+htmlcov/
 
-# IDEs
+# --- IDEs ---
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
-# Project specific
+# --- Project Specific ---
 logs/
-htmlcov/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# --- OS Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
